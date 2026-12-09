@@ -14,3 +14,10 @@ This is a WordPress theme.
 * `/likes/` - Like archives, uses `archive.php`.
 * `/books/the-dispossessed/` - Single book from the Books plugin, uses `singular.php` and `card-book.php`. The plugin adds the book's record to its content.
 * `/books/`, `/books/reading/`, `/books/author/…/` - Book lists, from the Books plugin's own templates. The theme has no `archive-book.php`.
+
+## The Books plugin
+
+* A book mentioned in text is `a.book-mention`: italic, in the link color, with a dotted underline.
+* `add_theme_support( 'books-margin-cards' )` puts each mentioned book's card in the right margin on screens 75rem and wider.
+* Inter's `@font-face` declares `font-style: oblique 0deg 10deg`, which maps `italic` to the font's slant axis. Without it, Safari draws italic text upright: the font has no italic face.
+* `npm run build` re-prefixes `style.css` each time it runs, because it reads its own output. Edit `style.css` and `editor-style.css` the same way by hand.

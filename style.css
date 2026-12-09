@@ -18,6 +18,7 @@ you've learned with others.
 	font-family: inter;
 	font-display: fallback;
 	font-weight: 300 400 700 900;
+	font-style: oblique 0deg 10deg;
 	src: url(./fonts/Inter-VariableFont_slnt,wght.woff2) format("woff2");
 }
 
@@ -133,6 +134,14 @@ article header {
 
 a {
 	color: var(--color-link);
+}
+
+/* A book title mentioned in text, from the Books plugin. */
+.book-mention {
+	color: var(--color-link);
+	font-style: italic;
+	text-decoration: underline dotted;
+	text-underline-offset: 0.2em;
 }
 
 main ~ footer a {
