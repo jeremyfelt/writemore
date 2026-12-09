@@ -12,3 +12,5 @@ This is a WordPress theme.
 * `/about/` - Page, uses `singular.php`.
 * `/notes/` - Note archives, uses `archive.php`.
 * `/likes/` - Like archives, uses `archive.php`.
+* `/books/the-dispossessed/` - Single book from the Books plugin, uses `singular.php` and `card-book.php`. The plugin adds the book's record to its content.
+* `/books/`, `/books/reading/`, `/books/author/…/` - Book lists, from the Books plugin's own templates. The theme has no `archive-book.php`.
