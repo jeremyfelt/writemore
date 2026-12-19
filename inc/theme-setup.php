@@ -37,6 +37,9 @@ function setup_theme_support() {
 	add_theme_support( 'align-wide' );
 	add_theme_support( 'post-thumbnails' );
 
+	// The Books plugin shows a mentioned book's card in the margin on wide screens.
+	add_theme_support( 'books-margin-cards' );
+
 	// Use HTML5 markup for common core items.
 	add_theme_support(
 		'html5',
