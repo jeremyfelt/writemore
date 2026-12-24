@@ -1093,6 +1093,11 @@ ul.wp-block-latest-posts {
 		height: 0;
 		margin-top: 3rem;
 		padding-right: calc(var(--content-width-wide) - 12rem);
+
+		/* Safari would keep the date on this line, where it runs into the first moon. */
+		.day {
+			display: block;
+		}
 	}
 
 	.week-nav {
