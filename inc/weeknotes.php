@@ -184,7 +184,7 @@ function get_sections( array $blocks ): array {
 function get_section_name( array $block ): string {
 	if (
 		'core/paragraph' !== $block['blockName']
-		|| ! preg_match( '#^\s*<p[^>]*>\s*<strong>([^<]+)</strong>\s*</p>\s*$#', $block['innerHTML'], $matches )
+		|| ! preg_match( '#^\s*<p[^>]*>\s*<strong>([^<]+)</strong>\s*</p>\s*$#', get_html( $block ), $matches )
 	) {
 		return '';
 	}
@@ -205,7 +205,19 @@ function is_separator( array $block ): bool {
 		return true;
 	}
 
-	return 'core/paragraph' === $block['blockName'] && in_array( trim( wp_strip_all_tags( $block['innerHTML'] ) ), SEPARATORS, true );
+	return 'core/paragraph' === $block['blockName'] && in_array( trim( wp_strip_all_tags( get_html( $block ) ) ), SEPARATORS, true );
+}
+
+/**
+ * Get the HTML of a block with its non-breaking spaces made plain.
+ *
+ * Typing can leave one after a day or a separator, where neither trim() nor \s matches it.
+ *
+ * @param array $block A parsed block.
+ * @return string The HTML, to compare and not to display.
+ */
+function get_html( array $block ): string {
+	return str_replace( array( '&nbsp;', "\u{00A0}" ), ' ', $block['innerHTML'] );
 }
 
 /**
