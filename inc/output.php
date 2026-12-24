@@ -10,6 +10,11 @@ namespace Writemore\Output;
 use ShortNotes\PostType\Note;
 
 /**
+ * The average number of days from one new moon to the next.
+ */
+const LUNAR_MONTH = 29.53058853;
+
+/**
  * Display the excerpt for a piece of content.
  *
  * @return void
@@ -116,13 +121,14 @@ function published( string $version = 'microformat' ): void {
 }
 
 /**
- * Display the current moon phase as an emoji.
+ * Get the number of days since the last new moon.
  *
  * @see https://web.archive.org/web/20090218203728/http://home.att.net/~srschmitt/lunarphasecalc.html
  *
  * @param int $timestamp The timestamp.
+ * @return float The number of days, from 0 up to LUNAR_MONTH.
  */
-function moon_phase( int $timestamp ): void {
+function moon_age( int $timestamp ): float {
 	$julian_day =
 		( $timestamp / 86400 ) // The number of days since January 1, 1970.
 		+ 2440587.5; // The number of days before January 1, 1970.
@@ -130,8 +136,16 @@ function moon_phase( int $timestamp ): void {
 	// The number of days since an arbitrary new moon cycle starts on January 6, 2000.
 	$days_since_first_new_moon = $julian_day - 2451550.1;
 
-	// The age of the current cycle.
-	$moon_age = fmod( ( $days_since_first_new_moon + 29.53058853 ), 29.53058853 );
+	return fmod( ( $days_since_first_new_moon + LUNAR_MONTH ), LUNAR_MONTH );
+}
+
+/**
+ * Display the current moon phase as an emoji.
+ *
+ * @param int $timestamp The timestamp.
+ */
+function moon_phase( int $timestamp ): void {
+	$moon_age = moon_age( $timestamp );
 
 	switch ( $moon_age ) {
 		case $moon_age < 1.84566:

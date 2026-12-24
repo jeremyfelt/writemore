@@ -21,3 +21,12 @@ This is a WordPress theme.
 * `add_theme_support( 'books-margin-cards' )` puts each mentioned book's card in the right margin on screens 75rem and wider.
 * Inter's `@font-face` declares `font-style: oblique 0deg 10deg`, which maps `italic` to the font's slant axis. Without it, Safari draws italic text upright: the font has no italic face.
 * `npm run build` re-prefixes `style.css` each time it runs, because it reads its own output. Edit `style.css` and `editor-style.css` the same way by hand.
+
+## Weekly notes
+
+* A post tagged `weeknotes` is written as plain paragraphs: a day's name in bold, and ⁂ (or §) alone on its own line between thoughts. Feeds and the REST API get exactly that.
+* On the note's own page, `inc/weeknotes.php` turns each bold day into a heading with its date and that evening's moon, adds links to the days above the note, and turns each ⁂ or § into an `<hr>`. One right above a day is dropped, because the heading already marks the break.
+* The last day named is the most recent one with that name when the note was published. Each day before it is counted back from the day that follows.
+* `hr` is drawn as ⁂ on single posts, so a Separator block looks the same. The glyph comes from Inter.
+* Notes that use another mark, such as ✑, are left as they were written. To include one, add it to `SEPARATORS` in `inc/weeknotes.php`.
+* Single posts are set in Literata, cut down to Latin characters and weights 400 to 700.

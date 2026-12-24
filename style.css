@@ -29,8 +29,27 @@ you've learned with others.
 	src: url(./fonts/MonaspaceArgon-Regular.woff) format("woff");
 }
 
+@font-face {
+	font-family: literata;
+	font-display: fallback;
+	font-weight: 400 700;
+	font-style: normal;
+	src: url(./fonts/Literata-VariableFont_opsz,wght.woff2) format("woff2");
+}
+
+@font-face {
+	font-family: literata;
+	font-display: fallback;
+	font-weight: 400 700;
+	font-style: italic;
+	src: url(./fonts/Literata-Italic-VariableFont_opsz,wght.woff2) format("woff2");
+}
+
 :root {
 	--sans-serif: inter, sans-serif;
+
+	/* Inter follows for the few characters that Literata lacks, such as ‱. */
+	--serif: literata, inter, georgia, serif;
 	--monospace: monaspace, monospace;
 
 	--font-size-small: 0.8rem;
@@ -55,19 +74,33 @@ you've learned with others.
 	--color-blockquote-border: #a6c2e7;
 	--color-link: #2271b1;
 	--color-context-reply: rgb(127, 255, 212);
+	--color-field-background: #fff;
+	--color-field-border: #8b9097;
+	--color-footer-background: var(--color-link);
+	--color-footer-foreground: var(--color-content-background);
+	--color-separator: #4f8bbf;
+	--color-moon: #f6d365;
+	--color-moon-shadow: #2c3a4f;
 }
 
 @media (prefers-color-scheme: dark) {
 
 	:root {
-		--color-background: #222;
-		--color-foreground: #f6f6f6;
-		--color-faded: #a8a8a8;
-		--color-content-background: #343434;
-		--color-code-background: #434343;
+		--color-background: #1b2129;
+		--color-foreground: #e6e9ee;
+		--color-faded: #a3adba;
+		--color-content-background: #232b35;
+		--color-code-background: #343f4d;
 		--color-blockquote-background: var(--color-background);
-		--color-border-default: #888;
-		--color-link: #00c2e1;
+		--color-border-default: #38424f;
+		--color-link: #8cc0ee;
+		--color-field-background: #232b35;
+		--color-field-border: #7b8796;
+		--color-footer-background: #12171d;
+		--color-footer-foreground: #cfd8e3;
+		--color-separator: #8cc0ee;
+		--color-moon: #f4dc97;
+		--color-moon-shadow: #3b4a5f;
 	}
 }
 
@@ -105,6 +138,16 @@ section {
 header,
 section {
 	margin: 0 auto;
+}
+
+/* The site's name and menu share a line when there is room. */
+body > header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.25rem 2rem;
+	padding-top: 1.5rem;
 }
 
 main {
@@ -145,7 +188,7 @@ a {
 }
 
 main ~ footer a {
-	color: var(--color-content-background);
+	color: var(--color-footer-foreground);
 }
 
 article header a {
@@ -180,15 +223,23 @@ nav ul {
 	display: flex;
 	flex-wrap: wrap;
 	flex-direction: row;
+	gap: 0 clamp(0.75rem, 4vw, 1.25rem);
 	list-style: none;
-	margin: var(--spacing-base) 0 0;
+	margin: 0;
 	padding: 0;
 }
 
 nav ul li {
 	padding: 0;
-	margin: 0 var(--spacing-base) 0 0;
-	font-weight: 700;
+	margin: 0;
+	font-weight: 500;
+}
+
+nav ul a {
+	display: block;
+	font-size: var(--font-size-base);
+	line-height: 2.75rem;
+	text-decoration: none;
 }
 
 h2 {
@@ -303,8 +354,8 @@ main ~ footer {
 	padding-top: var(--spacing-base);
 	padding-bottom: var(--spacing-default);
 	font-size: var(--font-size-base);
-	background: var(--color-link);
-	color: var(--color-content-background);
+	background: var(--color-footer-background);
+	color: var(--color-footer-foreground);
 }
 
 main ~ footer div {
@@ -357,20 +408,22 @@ iframe {
 
 .site-branding h1,
 .site-branding p {
-	font-size: var(--font-size-content-heading);
+	font-size: var(--font-size-default);
 	font-weight: 700;
-	margin-top: var(--spacing-default);
-	margin-bottom: var(--spacing-base);
+	line-height: 2.75rem;
+	margin: 0;
 }
 
-.entry-content > * {
+.entry-content > *,
+.note-section-content > * {
 	max-width: var(--content-width);
 	margin-left: auto;
 	margin-right: auto;
 	width: auto;
 }
 
-.entry-content > figure {
+.entry-content > figure,
+.note-section-content > figure {
 	margin-top: var(--spacing-default);
 	margin-bottom: var(--spacing-default);
 }
@@ -391,12 +444,31 @@ iframe {
 }
 
 .published-wrapper {
-	display: flex;
-	flex-direction: column;
-	width: 100%;
 	max-width: var(--content-width-wide);
-	margin: 0 auto;
-	color: var(--color-foreground);
+	margin: 0.875rem auto 0;
+	color: var(--color-faded);
+	font-size: var(--font-size-base);
+
+	.day,
+	time {
+		font-size: inherit;
+	}
+
+	time {
+		white-space: nowrap;
+	}
+
+	.day::after {
+		content: ",";
+	}
+
+	.moon-phase {
+		margin-left: 0.5rem;
+	}
+
+	.weather {
+		font-variant-emoji: emoji;
+	}
 }
 
 .author-bio {
@@ -473,37 +545,96 @@ iframe {
 
 .comment-form label {
 	display: block;
+	margin-bottom: 0.375rem;
 	font-weight: 600;
 }
 
-.comment-form input,
-.comment-form textarea {
+.comment-respond,
+#webmention-form {
 	font-size: var(--font-size-base);
-	line-height: 1.5;
-	padding: var(--spacing-base);
+}
+
+#webmention-form {
+	margin-top: 2.5rem;
+	padding-top: 0.625rem;
+	border-top: 1px solid var(--color-border-default);
+}
+
+.comment-form p {
+	margin: 0 0 1.125rem;
+}
+
+.comment-form input:not([type="checkbox"], .submit),
+.comment-form textarea,
+#webmention-source {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 3rem;
+	padding: 0.625rem 0.875rem;
+	border: 1px solid var(--color-field-border);
+	border-radius: 4px;
+	background: var(--color-field-background);
+	color: var(--color-foreground);
 	font-family: var(--sans-serif);
-	width: calc(100% - (var(--spacing-base) * 2));
+	font-size: 1.0625rem;
+	line-height: 1.5;
 }
 
-.comment-form input {
-	padding: 0.5rem var(--spacing-base);
-}
-
-.comment-form .submit {
-	margin: var(--spacing-base) 0;
-	width: initial;
+.comment-form .submit,
+#webmention-submit {
+	appearance: none;
+	flex: none;
+	width: auto;
+	min-height: 3rem;
+	margin: 0;
+	padding: 0 1.375rem;
+	border: 1px solid var(--color-foreground);
+	border-radius: 4px;
 	background: var(--color-foreground);
 	color: var(--color-background);
-	border: 1px solid var(--color-foreground);
-	padding-left: var(--spacing-default);
-	padding-right: var(--spacing-default);
+	font-family: var(--sans-serif);
+	font-size: var(--font-size-base);
+	font-weight: 600;
 	cursor: pointer;
 }
 
-.comment-form .submit:hover {
+.comment-form .submit:hover,
+#webmention-submit:hover {
 	background: var(--color-background);
 	color: var(--color-foreground);
-	border: 1px solid var(--color-foreground);
+}
+
+.comment-form textarea {
+	height: 10rem;
+	resize: vertical;
+}
+
+@media screen and (min-width: 701px) {
+
+	.comment-form {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		column-gap: var(--spacing-base);
+	}
+
+	.comment-form > * {
+		grid-column: 1 / -1;
+	}
+
+	.comment-form > :is(.comment-form-author, .comment-form-email, .comment-form-url) {
+		grid-column: auto;
+	}
+}
+
+/* The address and its button share a line when there is room. */
+#webmention-form p:has(#webmention-source) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+#webmention-source {
+	flex: 1 1 16rem;
 }
 
 .edit-link {
@@ -735,4 +866,366 @@ ul.wp-block-latest-posts {
 .posts-navigation {
 	max-width: var(--content-width);
 	margin: var(--spacing-large) auto var(--spacing-default);
+}
+
+/**
+ * Single posts.
+ *
+ * The writing is set in Literata. What surrounds it stays in Inter.
+ */
+.single .type-post {
+	margin-top: 2.75rem;
+}
+
+.single .type-post > header,
+.single .type-post > .published-wrapper {
+	max-width: var(--content-width);
+}
+
+.single .type-post > header h1 {
+	margin-top: 0;
+	padding-top: 0;
+	border-top: 0;
+	font-family: var(--serif);
+	font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4rem);
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	line-height: 1.08;
+	text-wrap: balance;
+}
+
+.single .type-post .published-wrapper + .entry-content {
+	margin-top: 1.75rem;
+}
+
+.single .type-post .entry-content {
+	font-family: var(--serif);
+	font-size: 1.1875rem;
+	line-height: 1.58;
+
+	p {
+		margin-top: 0.875rem;
+		margin-bottom: 0.875rem;
+		text-wrap: pretty;
+	}
+
+	a {
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.22em;
+	}
+
+	.book-mention {
+		text-decoration-thickness: 1.5px;
+	}
+
+	h2,
+	h3 {
+		font-weight: 650;
+		letter-spacing: -0.01em;
+	}
+
+	h2 {
+		font-size: 1.35em;
+	}
+
+	h3 {
+		font-size: 1.1em;
+	}
+
+	blockquote {
+		margin-top: 1.25rem;
+		margin-bottom: 1.25rem;
+		padding: 0 0 0 1.5rem;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		font-size: inherit;
+
+		> :first-child {
+			margin-top: 0;
+		}
+
+		> :last-child {
+			margin-bottom: 0;
+		}
+
+		/* A line of verse or dialogue that wraps is indented, so it does not look like a new line. */
+		p:has(br) {
+			text-indent: 1.25rem hanging each-line;
+		}
+	}
+
+	.wp-block-verse {
+		font-family: inherit;
+		font-size: inherit;
+		line-height: inherit;
+	}
+
+	/* The mark between two thoughts. */
+	hr {
+		margin-top: 1.625rem;
+		margin-bottom: 1.375rem;
+		overflow: visible;
+		border: 0;
+		color: var(--color-separator);
+		font-family: var(--sans-serif);
+		font-size: 1.6875rem;
+		line-height: 1;
+	}
+
+	hr::before {
+		content: "⁂";
+	}
+}
+
+/**
+ * Weekly notes. The markup comes from inc/weeknotes.php.
+ */
+.single .weeknote > header h1 {
+	font-size: clamp(2.375rem, 12.8vw, 5.5rem);
+	letter-spacing: -0.025em;
+}
+
+.moon {
+	flex: none;
+	width: 1.75rem;
+	height: 1.75rem;
+
+	circle {
+		fill: var(--color-moon-shadow);
+	}
+
+	path {
+		fill: var(--color-moon);
+	}
+}
+
+.week-nav {
+	display: flex;
+	justify-content: space-between;
+	/* A little wider than the text, so the first and last moons line up with its edges. */
+	margin: 1.75rem calc((100% - var(--content-width) - 1rem) / 2) 0;
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+
+	a {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.5rem;
+		width: 2.75rem;
+		padding: 0.375rem 0;
+		text-decoration: none;
+	}
+}
+
+.note-section {
+	margin-top: 3rem;
+	padding-top: 1.25rem;
+	border-top: 1px solid var(--color-border-default);
+	scroll-margin-top: 0.75rem;
+}
+
+.week-nav + .entry-content > .note-section:first-child {
+	margin-top: 1.375rem;
+}
+
+.single .weeknote .note-section-content > :first-child {
+	margin-top: 0;
+}
+
+.single .weeknote .note-section > h2 {
+	display: flex;
+	align-items: baseline;
+	gap: 0.625rem;
+	margin: 0 0 1rem;
+	font-size: 1.875rem;
+	line-height: 1.2;
+	scroll-margin-top: 2rem;
+
+	span {
+		flex: 1;
+	}
+
+	time {
+		color: var(--color-faded);
+		font-family: var(--sans-serif);
+		font-size: 0.9375rem;
+		font-weight: 400;
+		letter-spacing: 0;
+	}
+
+	.moon {
+		width: 1.25rem;
+		height: 1.25rem;
+		transform: translateY(0.25rem);
+	}
+}
+
+/* Each day's name moves to the margin once there is one. */
+@media screen and (min-width: 1121px) {
+
+	.single .type-post > header,
+	.single .type-post > .published-wrapper {
+		max-width: var(--content-width-wide);
+	}
+
+	.single .type-post .entry-content {
+		font-size: 1.3125rem;
+		line-height: 1.62;
+
+		p {
+			margin-top: 1rem;
+			margin-bottom: 1rem;
+		}
+
+		hr {
+			margin-top: 1.75rem;
+			margin-bottom: 1.4375rem;
+			font-size: 1.875rem;
+		}
+	}
+
+	/* The date sits in the margin beside the moons, so it takes up no height of its own. */
+	.published-wrapper:has(+ .week-nav) {
+		box-sizing: border-box;
+		height: 0;
+		margin-top: 3rem;
+		padding-right: calc(var(--content-width-wide) - 12rem);
+	}
+
+	.week-nav {
+		margin: -0.75rem calc((100% - var(--content-width) - 1.75rem) / 2) 0;
+
+		a {
+			width: 4rem;
+		}
+
+		.moon {
+			width: 2.25rem;
+			height: 2.25rem;
+		}
+	}
+
+	.note-section {
+		display: grid;
+		grid-template-columns: [name] calc((var(--content-width-wide) - var(--content-width)) / 2) [content] var(--content-width);
+		max-width: var(--content-width-wide);
+		margin-top: 3.625rem;
+		padding-top: 1.625rem;
+	}
+
+	.single .weeknote .note-section > h2 {
+		position: sticky;
+		top: calc(1.5rem + var(--wp-admin--admin-bar--height, 0px));
+		flex-wrap: wrap;
+		align-self: start;
+		gap: 0.375rem 0.625rem;
+		margin: 0;
+		font-size: 1.75rem;
+
+		span {
+			flex: 1 0 100%;
+		}
+
+		.moon {
+			order: 1;
+		}
+
+		time {
+			order: 2;
+		}
+	}
+}
+
+/**
+ * What follows a single post.
+ */
+.single .type-post .entry-footer {
+	margin-top: 2.75rem;
+	font-size: var(--font-size-base);
+}
+
+.single .type-post .other-weeks {
+	margin-top: 1.75rem;
+}
+
+.single .type-post .author-bio {
+	justify-content: start;
+	margin-top: 0;
+	padding-top: 1.5rem;
+
+	img {
+		width: 4.5rem;
+		height: 4.5rem;
+	}
+
+	p {
+		margin-bottom: 0.625rem;
+	}
+
+	p + p {
+		color: var(--color-faded);
+		font-size: 0.875rem;
+	}
+}
+
+.single .type-post .other-weeks ~ .author-bio {
+	padding-top: 0.75rem;
+}
+
+/* Likes and other reactions, from the Webmention plugin. */
+.reaction-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.625rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	.comment {
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	img {
+		width: 3rem;
+		height: 3rem;
+		margin: 0;
+		border-radius: 50%;
+	}
+}
+
+#webmention-form ~ p {
+	color: var(--color-faded);
+	font-size: 0.9375rem;
+}
+
+/* These headings move to the margin with the names of the days, level with what they introduce. */
+@media screen and (min-width: 1121px) {
+
+	.single .type-post #comments > h2:has(+ .reaction-list),
+	.single .type-post .comment-reply-title {
+		width: 10.5rem;
+		margin-left: calc((var(--content-width) - var(--content-width-wide)) / 2);
+		font-size: 1.25rem;
+		line-height: 1.75rem;
+	}
+
+	.single .type-post #comments > h2:has(+ .reaction-list) {
+		margin-bottom: 0;
+	}
+
+	.single .type-post #comments > h2 + .reaction-list {
+		margin-top: -2.375rem;
+	}
+
+	.single .type-post .comment-reply-title {
+		margin-bottom: -1.75rem;
+	}
+
+	.single .type-post .comment-form > p:first-child {
+		margin-top: 0;
+	}
 }
