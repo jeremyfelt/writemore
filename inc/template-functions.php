@@ -50,5 +50,9 @@ function writemore_post_class() {
 		$classes[] = 'has-image';
 	}
 
+	if ( \Writemore\Weeknotes\is_weeknote() ) {
+		$classes[] = 'weeknote';
+	}
+
 	return $classes;
 }
