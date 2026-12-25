@@ -84,31 +84,6 @@ function add_sections( string $content ): string {
 }
 
 /**
- * Display links to each day in a weekly note, with that evening's moon.
- *
- * @return void
- */
-function week_nav(): void {
-	if ( ! is_weeknote() || post_password_required() ) {
-		return;
-	}
-
-	$days = array_filter( get_sections( get_blocks( get_post()->post_content ) ), fn( $section ) => null !== $section['date'] );
-
-	if ( 2 > count( $days ) ) {
-		return;
-	}
-
-	?>
-	<nav class="week-nav" aria-label="Days in this note">
-		<?php foreach ( $days as $day ) : ?>
-			<a href="#<?php echo esc_attr( $day['id'] ); ?>" aria-label="<?php echo esc_attr( $day['date']->format( 'l, M j' ) ); ?>"><?php echo get_moon( $day['date'] ); ?><?php echo esc_html( substr( $day['name'], 0, 3 ) ); ?></a>
-		<?php endforeach; ?>
-	</nav>
-	<?php
-}
-
-/**
  * Parse content into blocks, without the white space between them.
  *
  * @param string $content The post content.
@@ -130,8 +105,11 @@ function get_blocks( string $content ): array {
  * name when the note was published, and each day before it is the most recent one
  * before the day that follows.
  *
+ * A day's date is its evening, at 8pm. It lasts until the evening of the day that
+ * follows, or until the note was published.
+ *
  * @param array[] $blocks A list of parsed blocks.
- * @return array[] The name, ID and date of each section, by the index of its block.
+ * @return array[] The name, ID, date and end of each section, by the index of its block.
  */
 function get_sections( array $blocks ): array {
 	$sections = array();
@@ -151,16 +129,24 @@ function get_sections( array $blocks ): array {
 			'name' => $name,
 			'id'   => 1 === $ids[ $id ] ? $id : $id . '-' . $ids[ $id ],
 			'date' => null,
+			'end'  => null,
 		);
 	}
 
 	$date    = get_post_datetime();
+	$end     = $date;
 	$is_last = true;
 
 	foreach ( array_reverse( array_keys( $sections ) ) as $index ) {
 		$name = $sections[ $index ]['name'];
 
-		if ( ! $date || ! in_array( $name, DAYS, true ) ) {
+		if ( ! $date ) {
+			break;
+		}
+
+		$sections[ $index ]['end'] = $end;
+
+		if ( ! in_array( $name, DAYS, true ) ) {
 			continue;
 		}
 
@@ -168,8 +154,10 @@ function get_sections( array $blocks ): array {
 			$date = $date->modify( 'last ' . $name );
 		}
 
-		$sections[ $index ]['date'] = $date;
-		$is_last                    = false;
+		$end     = $date->setTime( 20, 0 );
+		$is_last = false;
+
+		$sections[ $index ]['date'] = $end;
 	}
 
 	return $sections;
@@ -223,47 +211,58 @@ function get_html( array $block ): string {
 /**
  * Get the opening markup of a section.
  *
- * @param array $section The section's name, ID and date.
+ * The date and the moon are drawn apart from the heading, in front of its own date, so
+ * that they can stay in place while one day's heading replaces another's. The date is an
+ * attribute there because it is in the heading already.
+ *
+ * @param array $section The section's name, ID, date and end.
  * @return string HTML that is closed with </div></section>.
  */
 function get_section_start( array $section ): string {
-	$date = '';
+	$date    = $section['date'] ? $section['date']->format( 'M j' ) : '';
+	$heading = sprintf( '<span>%s</span>', esc_html( $section['name'] ) );
+	$evening = '';
 
-	if ( null !== $section['date'] ) {
-		$date = sprintf(
-			' <time datetime="%s">%s</time> %s',
-			esc_attr( $section['date']->format( 'Y-m-d' ) ),
-			esc_html( $section['date']->format( 'M j' ) ),
-			get_moon( $section['date'] )
+	if ( $section['date'] ) {
+		$heading .= sprintf( ' <time datetime="%s">%s</time>', esc_attr( $section['date']->format( 'Y-m-d' ) ), esc_html( $date ) );
+	}
+
+	if ( $section['end'] ) {
+		$evening = sprintf(
+			'<div class="evening" aria-hidden="true"><div data-date="%s">%s</div></div>',
+			esc_attr( $date ),
+			get_moon( $section['date'] ?? $section['end'], $section['end'] )
 		);
 	}
 
 	return sprintf(
-		'<section class="note-section"><h2 id="%s"><span>%s</span>%s</h2><div class="note-section-content">',
+		'<section class="note-section"><h2 id="%s">%s</h2>%s<div class="note-section-content">',
 		esc_attr( $section['id'] ),
-		esc_html( $section['name'] ),
-		$date
+		$heading,
+		$evening
 	);
 }
 
 /**
- * Draw the moon as it was at 8pm on a day.
+ * Draw the moon as it was at a point in time.
+ *
+ * It is a dark disc, a lit half, and two ellipses: a dark one that makes the half a
+ * crescent, and a lit one that fills it out toward full. The styles in style.css set
+ * their widths from one number, and can move that on to a later time.
  *
  * The size is for reader modes and anywhere else that drops the theme's CSS.
  *
- * @param \DateTimeImmutable $date The day.
+ * @param \DateTimeImmutable $date The time.
+ * @param \DateTimeImmutable $end  The later time.
  * @return string An SVG image.
  */
-function get_moon( \DateTimeImmutable $date ): string {
-	$age   = Output\moon_age( $date->setTime( 20, 0 )->getTimestamp() ) / Output\LUNAR_MONTH; // 0 is new, 0.5 is full.
-	$cos   = cos( 2 * M_PI * $age );
-	$limb  = $age < 0.5 ? 1 : 0; // A waxing moon is lit from the right.
-	$curve = $cos < 0 ? $limb : 1 - $limb;
+function get_moon( \DateTimeImmutable $date, \DateTimeImmutable $end ): string {
+	$age  = Output\moon_age( $date->getTimestamp() );
+	$days = max( 0, $end->getTimestamp() - $date->getTimestamp() ) / 86400;
 
 	return sprintf(
-		'<svg class="moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2A10 10 0 0 %d 12 22A%s 10 0 0 %d 12 2Z"/></svg>',
-		$limb,
-		round( 10 * abs( $cos ), 2 ),
-		$curve
+		'<svg class="moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="--moon:%.4F;--moon-end:%.4F"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20z"/><ellipse cx="12" cy="12" rx="0" ry="10"/><ellipse cx="12" cy="12" rx="0" ry="10"/></svg>',
+		$age / Output\LUNAR_MONTH, // 0 is new, 0.5 is full.
+		( $age + $days ) / Output\LUNAR_MONTH
 	);
 }

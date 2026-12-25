@@ -8,6 +8,7 @@
 namespace Writemore\Output;
 
 use ShortNotes\PostType\Note;
+use Writemore\Weeknotes;
 
 /**
  * The average number of days from one new moon to the next.
@@ -99,7 +100,9 @@ function published( string $version = 'microformat' ): void {
 		<div class="published-wrapper"><span class="screen-reader-text">Published </span>
 			<span class="day"><?php echo esc_attr( $date->format( 'l' ) ); ?> <?php echo $day_part; ?></span>
 			<time datetime="<?php echo esc_attr( $date->format( \DateTimeInterface::ATOM ) ); ?>"><?php echo esc_attr( $date->format( $format ) ); ?></time>
-			<span class="moon-phase"><?php moon_phase( $date->getTimestamp() ); ?></span>
+			<?php if ( ! Weeknotes\is_weeknote() ) : // A weekly note has a moon of its own. ?>
+				<span class="moon-phase"><?php moon_phase( $date->getTimestamp() ); ?></span>
+			<?php endif; ?>
 			<span class="weather"><?php echo $weather; ?></span>
 		</div>
 		<?php

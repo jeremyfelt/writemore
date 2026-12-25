@@ -8,7 +8,6 @@
  */
 
 use Writemore\Output;
-use Writemore\Weeknotes;
 
 ?>
 <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
@@ -29,7 +28,6 @@ use Writemore\Weeknotes;
 		<?php Output\published(); ?>
 	<?php else : ?>
 		<?php Output\published( 'full' ); ?>
-		<?php Weeknotes\week_nav(); ?>
 	<?php endif; ?>
 
 	<div class="entry-content e-content">
