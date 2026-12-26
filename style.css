@@ -78,7 +78,6 @@ you've learned with others.
 	--color-field-border: #8b9097;
 	--color-footer-background: var(--color-link);
 	--color-footer-foreground: var(--color-content-background);
-	--color-separator: #4f8bbf;
 	--color-moon: #f6d365;
 	--color-moon-shadow: #2c3a4f;
 }
@@ -98,7 +97,6 @@ you've learned with others.
 		--color-field-border: #7b8796;
 		--color-footer-background: #12171d;
 		--color-footer-foreground: #cfd8e3;
-		--color-separator: #8cc0ee;
 		--color-moon: #f4dc97;
 		--color-moon-shadow: #3b4a5f;
 	}
@@ -968,9 +966,9 @@ ul.wp-block-latest-posts {
 		margin-bottom: 1.375rem;
 		overflow: visible;
 		border: 0;
-		color: var(--color-separator);
+		color: inherit;
 		font-family: var(--sans-serif);
-		font-size: 1.6875rem;
+		font-size: 1.25rem;
 		line-height: 1;
 	}
 
