@@ -31,4 +31,3 @@ This is a WordPress theme.
 * The last day named is the most recent one with that name when the note was published. Each day before it is counted back from the day that follows.
 * `hr` is drawn as ⁂ on single posts, so a Separator block looks the same. The glyph comes from Inter.
 * Notes that use another mark, such as ✑, are left as they were written. To include one, add it to `SEPARATORS` in `inc/weeknotes.php`.
-* Single posts are set in Literata, cut down to Latin characters and weights 400 to 700.
